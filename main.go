@@ -23,6 +23,8 @@ const logPrefix = "[nx-share]"
 var debug = os.Getenv("NX_DEBUG") != ""
 
 func main() {
+	listeners := newHTTPGroup()
+	defer listeners.stop()
 	log.SetFlags(log.LstdFlags | log.Lmicroseconds)
 	s := newServerFromEnv()
 	addr := getenv("NX_ADDR", ":21000")
@@ -38,5 +40,6 @@ func main() {
 		TLSNextProto: map[string]func(*http.Server, *tls.Conn, http.Handler){},
 	}
 	log.Printf("%s listening on %s (TLS); OpenVerse %s, core %s", logPrefix, addr, s.verse.addr, s.coreURL)
-	log.Fatal(srv.ListenAndServeTLS("", ""))
+	listeners.start(srv, func() error { return srv.ListenAndServeTLS("", "") })
+	listeners.wait()
 }

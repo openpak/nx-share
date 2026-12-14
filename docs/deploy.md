@@ -19,3 +19,9 @@ Quadlet: `deploy/openpak-nx-share.container`. Traefik: `deploy/traefik-nx-share.
 
 The console's DNS already sends `*.nintendo.net` to OpenPak, so no ceiling change is needed:
 without the Traefik router the host lands on nx-baas's catch-all.
+
+## Process termination
+
+Send `SIGTERM` or `SIGINT` and allow at least ten seconds before forcing a stop.
+Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+Check the service logs before retrying interrupted writes.
