@@ -30,6 +30,7 @@ func getenv(k, d string) string { return nxhttp.Getenv(k, d) }
 // (the parental controls core), the game's name (the website's catalog) and OpenVerse itself.
 type server struct {
 	coreURL   string
+	splatURL  string
 	verse     *verseClient
 	verseURL  string
 	titles    *titleCatalog
@@ -44,6 +45,7 @@ type server struct {
 
 func newServerFromEnv() *server {
 	s := &server{
+		splatURL: strings.TrimRight(getenv("NX_SPLATOON3_URL", "http://openpak-splatoon-3:21013"), "/"),
 		coreURL:  strings.TrimRight(getenv("NX_CORE_URL", "http://openpak-nx-baas:20070"), "/"),
 		verseURL: strings.TrimRight(getenv("NX_VERSE_URL", "https://verse.openpak.org"), "/"),
 		verse: newVerseClient(getenv("NX_VERSE_GRPC", "openpak-nn-juxtaposition-api:20091"),
@@ -103,6 +105,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case strings.HasPrefix(r.URL.Path, "/_openpak/s3/"):
+		s.forwardDrawing(w, r)
 	case r.URL.Path == "/_openpak/whoami" && r.Method == http.MethodPost:
 		s.whoami(w, r)
 	case r.URL.Path == "/_openpak/post" && r.Method == http.MethodPost:

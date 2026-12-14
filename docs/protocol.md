@@ -47,3 +47,11 @@ How the Switch's Album posts a capture, and what this service answers. Firmware 
 `banned`, `supervised`, `not_linked`, `unknown_console`, `rules` (automod), `too_many_posts`,
 `bad_image`, `not_allowed` (community permissions), `verse_unavailable`, and `video` (decided
 on the page).
+
+## Splatoon 3 drawing uploads
+
+After the OpenVerse post, the game requests a separate upload URL from its NPLN server.
+Only PUT and POST to `/_openpak/s3/<64 lowercase hex digits>` are forwarded to that
+server. The relay limits bodies to 256 KiB and sends no applet credentials. The game
+server validates the temporary URL and associates the attachment with its player.
+This step creates no additional OpenVerse post.

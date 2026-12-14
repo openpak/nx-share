@@ -8,6 +8,7 @@ Quadlet: `deploy/openpak-nx-share.container`. Traefik: `deploy/traefik-nx-share.
 | `NX_ADDR` | `:21000` | Console listener (TLS) |
 | `NX_CA_DIR` | `/ca` | OpenPak CA (`ca.pem`, `ca.key`) for the leaf |
 | `NX_CORE_URL` | `http://openpak-nx-baas:20070` | nx-baas game API (`/internal/switch/identity`) |
+| `NX_SPLATOON3_URL` | `http://openpak-splatoon-3:21013` | Internal Splatoon 3 HTTP listener for drawing uploads |
 | `NX_INTERNAL_KEY` | (shared `.env`) | Internal key for nx-baas |
 | `NX_VERSE_GRPC` | `openpak-nn-juxtaposition-api:20091` | OpenVerse internal gRPC |
 | `NX_VERSE_API_KEY` | `PN_MIIVERSE_API_GRPC_SERVER_API_KEY` | OpenVerse gRPC API key (read from the shared `.env` when unset) |
