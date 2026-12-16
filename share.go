@@ -29,18 +29,19 @@ func getenv(k, d string) string { return nxhttp.Getenv(k, d) }
 // server holds what a post needs: who the console user is (nx-baas), whether they may post
 // (the parental controls core), the game's name (the website's catalog) and OpenVerse itself.
 type server struct {
-	coreURL   string
-	splatURL  string
-	verse     *verseClient
-	verseURL  string
-	titles    *titleCatalog
-	parental  supervision
-	limit     *rateLimit
-	http      *http.Client
-	identity  func(ctx context.Context, idToken string) (*player, error) // nx-baas; tests replace it
-	maxBody   int64
-	nowFn     func() time.Time
-	shareHost *regexp.Regexp
+	coreURL         string
+	splatURL        string
+	uploadTransport http.RoundTripper
+	verse           *verseClient
+	verseURL        string
+	titles          *titleCatalog
+	parental        supervision
+	limit           *rateLimit
+	http            *http.Client
+	identity        func(ctx context.Context, idToken string) (*player, error) // nx-baas; tests replace it
+	maxBody         int64
+	nowFn           func() time.Time
+	shareHost       *regexp.Regexp
 }
 
 func newServerFromEnv() *server {
@@ -105,7 +106,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
-	case strings.HasPrefix(r.URL.Path, "/_openpak/s3/"):
+	case strings.HasPrefix(r.URL.Path, "/_openpak/s3/"), strings.HasPrefix(r.URL.Path, "/_openpak/wonder/"), strings.HasPrefix(r.URL.Path, "/_openpak/jamboree/"):
 		s.forwardDrawing(w, r)
 	case r.URL.Path == "/_openpak/whoami" && r.Method == http.MethodPost:
 		s.whoami(w, r)

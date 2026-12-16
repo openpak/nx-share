@@ -38,3 +38,27 @@ func TestDrawingRelay(t *testing.T) {
 		}
 	}
 }
+
+type relayRoundTrip func(*http.Request) (*http.Response, error)
+
+func (f relayRoundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestTitleUploadDestinations(t *testing.T) {
+	for slug, target := range map[string]string{"wonder": "openpak-wonder:21015", "jamboree": "openpak-super-mario-party-jamboree:21101"} {
+		path := "/_openpak/" + slug + "/" + strings.Repeat("a", 64)
+		s := &server{uploadTransport: relayRoundTrip(func(r *http.Request) (*http.Response, error) {
+			if r.URL.Host != target || r.URL.Path != path || r.Header.Get("Authorization") != "" {
+				t.Fatal("incorrect relay")
+			}
+			return &http.Response{StatusCode: 204, Body: http.NoBody}, nil
+		})}
+		s.init()
+		req := httptest.NewRequest("PUT", "https://"+host+path, strings.NewReader("bytes"))
+		req.Header.Set("Authorization", "private")
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, req)
+		if w.Code != 204 {
+			t.Fatal(w.Code)
+		}
+	}
+}
