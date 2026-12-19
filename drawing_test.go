@@ -62,3 +62,61 @@ func TestTitleUploadDestinations(t *testing.T) {
 		}
 	}
 }
+
+func TestDrawingDownloadRelay(t *testing.T) {
+	path := "/_openpak/s3/dl/" + strings.Repeat("b", 64)
+	redirectPath := "/_openpak/s3/dl/" + strings.Repeat("c", 64)
+	hugePath := "/_openpak/s3/dl/" + strings.Repeat("d", 64)
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+			t.Errorf("unexpected download relay request: %s %s", r.Method, r.URL.Path)
+		}
+		switch r.URL.Path {
+		case path:
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("ETag", `"dl-etag"`)
+			_, _ = w.Write([]byte("attachment-payload"))
+		case redirectPath:
+			http.Redirect(w, r, "/internal", http.StatusFound)
+		case hugePath:
+			_, _ = w.Write(make([]byte, (256<<10)+1))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer backend.Close()
+	s := &server{splatURL: backend.URL}
+	s.init()
+
+	// Valid download streams payload and headers without forwarding secrets.
+	req := httptest.NewRequest(http.MethodGet, "https://"+host+path, nil)
+	req.Header.Set("Authorization", "private")
+	req.Header.Set("Cookie", "secret")
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, req)
+	if w.Code != http.StatusOK || w.Body.String() != "attachment-payload" ||
+		w.Header().Get("ETag") != `"dl-etag"` ||
+		w.Header().Get("Content-Type") != "application/octet-stream" ||
+		w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("download got code=%d body=%q headers=%v", w.Code, w.Body.String(), w.Header())
+	}
+
+	// Reject non-GET, query strings, traversal, redirects, and oversized payloads.
+	for _, tc := range []struct {
+		method, p string
+		code      int
+	}{
+		{http.MethodPut, path, 404},
+		{http.MethodGet, path + "?foo=1", 404},
+		{http.MethodGet, "/_openpak/s3/dl/short", 404},
+		{http.MethodGet, redirectPath, 502},
+		{http.MethodGet, hugePath, 502},
+	} {
+		r := httptest.NewRequest(tc.method, "https://"+host+tc.p, nil)
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(rec, r)
+		if rec.Code != tc.code {
+			t.Fatalf("%s %s: got %d want %d", tc.method, tc.p, rec.Code, tc.code)
+		}
+	}
+}

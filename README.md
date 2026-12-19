@@ -42,4 +42,4 @@ AGPL-3.0-only. See [LICENSE](LICENSE).
 
 ### Title attachment relay
 
-The share host forwards capability-scoped PUT and POST requests under `/_openpak/wonder/` and `/_openpak/jamboree/` to the corresponding NPLN health listeners. Connect the containers on a private network as `openpak-wonder:21015` and `openpak-super-mario-party-jamboree:21101`. Requests are limited to 256 KiB. Keep capability paths out of access logs.
+The share host forwards capability-scoped PUT and POST requests under `/_openpak/s3/`, `/_openpak/wonder/`, and `/_openpak/jamboree/` to the corresponding NPLN health listeners, and forwards capability-scoped GET requests under `/_openpak/s3/dl/` to `NX_SPLATOON3_URL` (`openpak-splatoon-3:21013`) for Splatoon 3 plaza drawing, locker photo, and replay downloads. Connect the containers on a private network as `openpak-splatoon-3:21013`, `openpak-wonder:21015`, and `openpak-super-mario-party-jamboree:21101`. Requests and downloaded attachments are limited to 256 KiB. Keep capability paths out of access logs.

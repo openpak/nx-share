@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.6 — 2026-12-19
+
+- Forward capability-scoped `GET /_openpak/s3/dl/<64 lowercase hex digits>` requests to `NX_SPLATOON3_URL` for Splatoon 3 UGC attachment downloads (plaza drawings, locker photos, and battle replays), stripping inbound credentials, refusing redirects and query strings, and capping responses at 256 KiB.
+
 ## v0.1.3 — 2026-12-14
 
 - Handle termination during service restarts. Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.

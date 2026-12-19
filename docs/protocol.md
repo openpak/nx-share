@@ -48,10 +48,16 @@ How the Switch's Album posts a capture, and what this service answers. Firmware 
 `bad_image`, `not_allowed` (community permissions), `verse_unavailable`, and `video` (decided
 on the page).
 
-## Splatoon 3 drawing uploads
+## Splatoon 3 attachment uploads and downloads
 
 After the OpenVerse post, the game requests a separate upload URL from its NPLN server.
 Only PUT and POST to `/_openpak/s3/<64 lowercase hex digits>` are forwarded to that
 server. The relay limits bodies to 256 KiB and sends no applet credentials. The game
 server validates the temporary URL and associates the attachment with its player.
 This step creates no additional OpenVerse post.
+
+For plaza drawings, locker photos, and battle replay downloads issued by Splatoon 3's
+`Ugcstore/IssueAttachmentUri` and `BulkIssueAttachmentUri`, the relay also forwards
+GET requests to `/_openpak/s3/dl/<64 lowercase hex digits>` to `NX_SPLATOON3_URL`
+with no applet credentials, rejecting redirects, query strings, and payloads larger
+than 256 KiB.
